@@ -3,7 +3,7 @@
   "short_name": "Rep & Plate",
   "description": "Workout program, meal plan, workout tracker and progress charts built for your goal.",
   "id": "./",
-  "start_url": "./",
+  "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
