@@ -1,5 +1,5 @@
 // Rep & Plate offline support. Bump VERSION whenever you change any app file.
-const VERSION = 'rp-v2';
+const VERSION = 'rp-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   // Pages: try the network first so updates arrive, fall back to the saved copy offline.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(VERSION).then(c => c.put('./index.html', copy));
       return res;

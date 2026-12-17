@@ -188,7 +188,6 @@ nav button[aria-current=page] .ic{stroke-width:2.6}
 <body>
 <header id="top">
   <div class="brand"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Rep &amp; Plate</div>
-  <button class="btn light" id="installBtn" data-a="install" hidden style="min-height:40px;padding:0 14px">Install app</button>
   <button class="iconbtn" id="gear" data-a="edit" aria-label="Your profile and settings"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
 </header>
 <main id="app"><div class="hero"><div class="wrap"><h1>Loading your plan…</h1></div></div></main>
@@ -755,6 +754,7 @@ function vSetup(){
   <p class="sub">Your answers set your training program, calorie and protein targets, and a weekly meal plan with a shopping list.</p>
  </div></section>
  <form class="wrap" data-f="setup" novalidate>
+  ${first&&ios&&!standalone()&&!LS.get('rp.iostip',false)?`<div class="card" style="margin-top:16px"><p><b>Tip:</b> to install, tap Safari’s <b>Share</b> button, then <b>Add to Home Screen</b>, then open it from the new icon.</p><button type="button" class="btn ghost" style="margin-top:10px;min-height:44px" data-a="iostip">Got it</button></div>`:''}
   <div class="fs"><h3>Goal</h3><div class="goals">${GOALS.map(([v,l,s])=>opt('goal',v,l,s,d.goal)).join('')}</div></div>
   <div class="fs"><h3>About you</h3>
    <div class="seg">${opt('units','met','Metric','kg, cm',d.units)}${opt('units','imp','Imperial','lb, ft',d.units)}</div>
@@ -785,7 +785,7 @@ function vSetup(){
   </div>
   ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
   <div class="fs"><button class="btn wide" type="submit">${first?'Build my plan':'Save and update my plan'}</button>
-  ${first?'':`<button type="button" class="btn ghost wide" data-a="pcancel">Cancel</button><button type="button" class="btn ghost wide" data-a="backup">Back up my data</button><label class="btn ghost wide" for="restoreIn" style="cursor:pointer">Restore from a backup</label><input type="file" id="restoreIn" accept="application/json,.json" hidden><button type="button" class="btn danger wide" data-a="reset" data-confirm="Tap again to erase everything">Erase all my data</button>`}</div>
+  ${first?'':`<button type="button" class="btn ghost wide" data-a="pcancel">Cancel</button>${standalone()?'':'<button type="button" class="btn ghost wide" data-a="install">Install the app</button>'}<button type="button" class="btn ghost wide" data-a="backup">Back up my data</button><label class="btn ghost wide" for="restoreIn" style="cursor:pointer">Restore from a backup</label><input type="file" id="restoreIn" accept="application/json,.json" hidden><button type="button" class="btn danger wide" data-a="reset" data-confirm="Tap again to erase everything">Erase all my data</button>`}</div>
  </form>`;
 }
 
@@ -929,7 +929,7 @@ document.addEventListener('click',ev=>{
   case 'copy':{const txt=groceryText(p,mondayOf(new Date()));navigator.clipboard.writeText(txt).then(()=>toast('Shopping list copied'),()=>toast('Copy was blocked; long-press to select the list instead'));break}
   case 'backup':{const blob=new Blob([JSON.stringify({app:'rep-and-plate',v:1,saved:new Date().toISOString(),docs},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='rep-and-plate-backup-'+todayS()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup saved to your downloads');break}
   case 'install':installApp();break;
-  case 'noinstall':LS.set('rp.noinstall',Date.now()+365*864e5);$('#sheet').innerHTML='';showInstall();toast('Got it, the install button is hidden');break;
+  case 'iostip':LS.set('rp.iostip',true);render();break;
   case 'delses':put(v,null);render();toast('Workout deleted');break;
   case 'ok':{const e=S.act.ex[+el.dataset.e],r=e.rows[+el.dataset.s];r.ok=!r.ok;
    if(r.ok&&!e.fin){if(!r.w&&r.pw)r.w=r.pw;if(!r.r&&r.pr)r.r=r.pr;S.act.restLen=e.rest;S.act.restEnd=Date.now()+e.rest*1000;
@@ -969,21 +969,17 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','t
 
 /* ---------- install ---------- */
 let deferred=null;
-// Running as the installed app? Checks every display mode browsers use, iOS's own flag, Android's app referrer, and the ?app=1 the manifest launches with.
-const standalone=()=>['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia(`(display-mode: ${m})`).matches)||navigator.standalone===true||document.referrer.startsWith('android-app://')||/[?&]app=1\b/.test(location.search);
+// Running as the installed app? Any app display mode, iOS's own flag, Android's app referrer, the ?app=1 the manifest launches with, or a window without a browser toolbar.
+const standalone=()=>['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia(`(display-mode: ${m})`).matches)||navigator.standalone===true||document.referrer.startsWith('android-app://')||/[?&]app=1\b/.test(location.search)||window.toolbar?.visible===false;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const installDismissed=()=>{try{return +localStorage.getItem('rp.noinstall')>Date.now()}catch(e){return false}};
-function showInstall(){$('#installBtn').hidden=standalone()||installDismissed()||!(deferred||ios)}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showInstall()});
-addEventListener('appinstalled',()=>{deferred=null;LS.set('rp.noinstall',Date.now()+365*864e5);showInstall();toast('Installed. Open it from your home screen')});
-matchMedia('(display-mode: standalone)').addEventListener?.('change',showInstall);
-showInstall();
+// The install option lives in the profile screen only, never in the top bar.
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+addEventListener('appinstalled',()=>{deferred=null;toast('Installed. Open it from your home screen')});
 function installApp(){
- if(deferred){deferred.prompt();deferred.userChoice.finally(()=>{deferred=null;showInstall()});return}
+ if(deferred){deferred.prompt();deferred.userChoice.finally(()=>{deferred=null});return}
  $('#sheet').innerHTML=`<div class="sheet" data-a="close"><div role="dialog" aria-modal="true" aria-label="Install the app"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Install Rep &amp; Plate</h2><button class="iconbtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
  <ol class="steps" style="margin-top:14px"><li><span><b>iPhone (Safari):</b> tap the Share button, then <b>Add to Home Screen</b>. Make sure <b>Open as Web App</b> is switched on, then tap <b>Add</b>.</span></li><li><span><b>Android (Chrome):</b> tap the ⋮ menu, then <b>Install app</b>.</span></li><li><span>Close the browser and open Rep &amp; Plate from its <b>home screen icon</b>. It opens full-screen and works offline.</span></li></ol>
- <div class="card" style="margin-top:16px"><p><b>Already added it?</b> This page is still open in your browser, which can’t tell it’s installed. Use the home screen icon instead. If the icon opens with the browser’s address bar showing, delete the icon and add it again with <b>Open as Web App</b> switched on.</p></div>
- <button class="btn ghost wide" style="margin-top:14px" data-a="noinstall">It’s already installed, stop showing this</button></div></div>`;
+ <div class="card" style="margin-top:16px"><p><b>Already added it?</b> Use the home screen icon instead of the browser. If the icon opens with the browser’s address bar showing, delete the icon and add it again with <b>Open as Web App</b> switched on.</p></div></div></div>`;
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
