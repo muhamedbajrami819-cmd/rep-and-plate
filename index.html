@@ -380,10 +380,34 @@ const T={
  UB:['Upper B',[['vpush',1],['vpull',1],['hpush',1],['hpull',1],['rear',0],['tri',1],['bi',1]]],
  LA:['Lower A',[['squat',0],['hinge',0],['lunge',0],['ham',0],['calf',0],['core',0]]],
  LB:['Lower B',[['hinge',1],['squat',1],['quad',0],['ham',1],['calf',1],['core',1]]],
- PU:['Push',[['hpush',0],['vpush',0],['hpush',1],['chest',0],['side',0],['tri',0],['tri',1]]],
- PL:['Pull',[['vpull',0],['hpull',0],['hpull',1],['rear',0],['bi',0],['bi',1],['core',0]]],
- LG:['Legs',[['squat',0],['hinge',0],['lunge',0],['quad',0],['ham',0],['calf',0],['core',1]]]
+ PU:['Push',[['hpush',0],['vpush',0],['hpush',1],['chest',0],['side',0],['tri',0],['tri',1]],[0,1,5,4,2,3,6]],
+ PL:['Pull',[['vpull',0],['hpull',0],['hpull',1],['rear',0],['bi',0],['bi',1],['core',0]],[0,1,4,3,2,5,6]],
+ LG:['Legs',[['squat',0],['hinge',0],['lunge',0],['quad',0],['ham',0],['calf',0],['core',1]]],
+ CT:['Chest and triceps',[['hpush',0],['hpush',1],['hpush',2],['chest',0],['chest',1],['tri',0],['tri',1],['tri',2],['core',1]],[0,1,5,3,6,2,4,7,8]],
+ BB:['Back and biceps',[['vpull',0],['hpull',0],['vpull',1],['hpull',1],['rear',0],['bi',0],['bi',1],['bi',2],['core',0]],[0,1,5,3,6,2,4,7,8]],
+ LS:['Legs and shoulders',[['squat',0],['hinge',0],['lunge',0],['vpush',0],['side',0],['rear',0],['calf',0],['core',1]],[0,1,3,4,2,5,6,7]],
+ CB:['Chest and back',[['hpush',0],['vpull',0],['hpush',1],['hpull',0],['chest',0],['hpull',1],['core',0],['core',1]]],
+ SA:['Shoulders and arms',[['vpush',0],['side',0],['bi',0],['tri',0],['rear',0],['bi',1],['tri',1],['core',1]]],
+ CH:['Chest',[['hpush',0],['hpush',1],['hpush',2],['chest',0],['chest',1],['tri',0],['core',0],['core',1]]],
+ BK:['Back',[['vpull',0],['hpull',0],['vpull',1],['hpull',1],['rear',0],['hpull',2],['vpull',2],['core',0],['core',1]]],
+ SH:['Shoulders',[['vpush',0],['vpush',1],['side',0],['rear',0],['side',1],['rear',1],['core',0],['core',1],['core',2]]],
+ AR:['Arms',[['bi',0],['tri',0],['bi',1],['tri',1],['bi',2],['tri',2],['core',0],['core',1],['core',2]]]
 };
+// T entry: title, exercise slots in training order, and (optional) which slots to keep first when time is short.
+// Splits people can choose: id, name, what it means, day rotation.
+const SPLITS=[
+ ['auto','Recommended','Best fit for how many days you train',null],
+ ['ppl','Push, pull, legs','Chest, shoulders + triceps · back + biceps · legs',['PU','PL','LG']],
+ ['ul','Upper / lower','Whole upper body · whole lower body',['UA','LA','UB','LB']],
+ ['full','Full body','Everything, every session',['FA','FB','FC']],
+ ['pair','Classic pairs','Chest + triceps · back + biceps · legs + shoulders',['CT','BB','LS']],
+ ['arnold','Arnold split','Chest + back · shoulders + arms · legs',['CB','SA','LG']],
+ ['bro','One muscle a day','Chest · back · legs · shoulders · arms',['CH','BK','LG','SH','AR']],
+ ['own','Build my own','You pick what each day trains','own']
+];
+const DAYN={PU:'Push: chest, shoulders, triceps',PL:'Pull: back, biceps',LG:'Legs',UA:'Upper body A',UB:'Upper body B',LA:'Lower body A',LB:'Lower body B',FA:'Full body A',FB:'Full body B',FC:'Full body C',CT:'Chest and triceps',BB:'Back and biceps',LS:'Legs and shoulders',CB:'Chest and back',SA:'Shoulders and arms',CH:'Chest',BK:'Back',SH:'Shoulders',AR:'Arms'};
+const splitOf=p=>SPLITS.find(x=>x[0]===p.split)||SPLITS[0];
+const splitName=p=>p.split&&p.split!=='auto'?(p.split==='own'?'My split':splitOf(p)[1]):SPLITN[clamp(p.days.length,1,6)];
 const SPLIT={1:['FA'],2:['FA','FB'],3:['FA','FB','FC'],4:['UA','LA','UB','LB'],5:['UA','LA','PU','PL','LG'],6:['PU','PL','LG','PU2','PL2','LG2']};
 const SPLITN={1:'Full body',2:'Full body',3:'Full body',4:'Upper / lower',5:'Upper / lower + push, pull, legs',6:'Push, pull, legs twice'};
 const EQN={g:'Full gym',d:'Dumbbells',b:'Bodyweight'};
@@ -544,7 +568,14 @@ function calc(p){
 }
 
 function programWeek(p){const start=parseD(p.start||todayS());const n=Math.max(0,Math.floor((mondayOf(new Date())-mondayOf(start))/864e5/7));return {week:n+1,block:n%6+1,deload:n%6===5}}
-function schedule(p){const days=p.days.slice().sort((a,b)=>a-b);const keys=SPLIT[clamp(days.length,1,6)];return days.map((w,i)=>({wd:w,key:keys[i]}))}
+function schedule(p){
+ const days=p.days.slice().sort((a,b)=>a-b),rot=splitOf(p)[3],auto=SPLIT[clamp(days.length,1,6)],seen={};
+ return days.map((w,i)=>{
+  let k=rot==='own'?(p.plan&&T[p.plan[w]]?p.plan[w]:'FA'):rot?rot[i%rot.length]:auto[i];
+  k=k.replace(/2$/,'');const n=seen[k]=(seen[k]||0)+1;
+  return {wd:w,key:n%2?k:k+'2'}; // a repeated day gets the variation with other exercises
+ });
+}
 function rx(p,ex,i,deload){
  const g=SCH[p.goal];
  let [s,lo,hi,rest]=ex.c?(p.goal==='strength'&&i===0?g.top:g.c):g.i;
@@ -557,15 +588,21 @@ function rx(p,ex,i,deload){
 }
 function workout(p,key){
  const base=key.replace(/2$/,''),off=key.endsWith('2')?1:0;
- const [title0,slots]=T[base];
+ const [title0,slots,prio]=T[base];
  const n={30:4,45:5,60:6,75:7}[p.len]||6;
  const {deload}=programWeek(p);
- const title=p.days.length>=6?`${title0} ${off?'B':'A'}`:title0;
- const ex=slots.slice(0,n).map(([pat,v],i)=>{
-  const opts=exFor(pat,p.eq);let e=opts[(v+off)%opts.length];
-  const sw=p.sw&&p.sw[key+':'+i];if(sw&&EX[sw])e=EX[sw];
-  return {slot:i,pat,e,...rx(p,e,i,deload)};
- });
+ const twice=schedule(p).filter(x=>x.key.replace(/2$/,'')===base).length>1;
+ const title=/ [ABC]$/.test(title0)?title0+(off?'2':''):twice?`${title0} ${off?'B':'A'}`:title0;
+ const swOf=i=>{const e=EX[p.sw&&p.sw[key+':'+i]];return e&&e.p===slots[i][0]&&e.e.includes(p.eq)?e:null};
+ const used=new Set(slots.map((_,i)=>swOf(i)?.id).filter(Boolean)),ex=[];
+ for(const i of prio||slots.map((_,i)=>i)){
+  if(ex.length>=n)break;
+  const [pat,v]=slots[i],opts=exFor(pat,p.eq);let e=swOf(i);
+  // never the same exercise twice in one workout
+  if(!e){for(let j=0;j<opts.length&&!e;j++){const o=opts[(v+off+j)%opts.length];if(!used.has(o.id))e=o}if(!e)continue;used.add(e.id)}
+  ex.push({slot:i,pat,e,...rx(p,e,i,deload)});
+ }
+ ex.sort((a,b)=>a.slot-b.slot);
  if((p.goal==='lose'||p.goal==='endure'||p.goal==='fit')&&p.len>=45){
   const opts=exFor('cond',p.eq);const e=opts[(off+(base.charCodeAt(0)%2))%opts.length];
   ex.push({slot:99,pat:'cond',e,s:1,lo:0,hi:0,rest:0,lbl:'8 rounds, about 8 minutes',fin:true});
@@ -693,8 +730,9 @@ function vTrain(){
  const w=sel?workout(p,sel.key):null;
  return `<section class="hero"><div class="wrap">
   <p class="kick">${GOALN[p.goal]} · ${EQN[p.eq]} · ${p.len} min</p>
-  <h1>${SPLITN[clamp(p.days.length,1,6)]}</h1>
+  <h1>${esc(splitName(p))}</h1>
   <p class="sub">${p.days.length} days a week. Week ${pw.block} of a 6-week block${pw.deload?': this is your deload week, same weights, fewer sets.':`; week 6 is a lighter deload week.`}</p>
+  <button class="chip" style="margin-top:14px;display:inline-flex;align-items:center;gap:8px" data-a="splits">${ic('swap')} Change split</button>
   <div class="chips" style="margin-top:16px" role="group" aria-label="Day">${DN.map((n,i)=>`<button class="chip" data-a="tday" data-v="${i}" aria-pressed="${S.trainDay===i}">${n}${p.days.includes(i)?'':' · rest'}</button>`).join('')}</div>
  </div></section>
  <div class="wrap">
@@ -793,6 +831,23 @@ const chartRO=new ResizeObserver(()=>drawChart());
 
 const GOALS=[['lose','Lose fat','Drop fat, keep muscle'],['muscle','Build muscle','Get bigger, add size'],['strength','Get stronger','Lift heavier'],['fit','Get fit and toned','Lean, healthy, capable'],['endure','Endurance','Fitter heart and lungs']];
 function defDraft(){const p=P();if(p)return {...clone(p),ft:Math.floor(p.cm/30.48),inch:Math.round(p.cm/2.54-Math.floor(p.cm/30.48)*12),lbv:Math.round(p.kg*KG_LB),kgv:Math.round(p.kg*10)/10,cmv:Math.round(p.cm)};return {units:'met',sex:'m',age:30,cmv:175,ft:5,inch:9,kgv:78,lbv:172,goal:'muscle',exp:'beg',days:[0,2,4],len:60,eq:'g',act:'desk',diet:'any',avoid:[],meals:4}}
+function splitHtml(d){
+ const cur=splitOf(d)[0],rot=splitOf(d)[3],n=d.days.length;
+ const sch=n?schedule(d):[],missed=Array.isArray(rot)&&rot.length>n&&cur!=='full'&&!(cur==='ul'&&n>1)?rot.slice(n):[];
+ return `<div class="goals">${SPLITS.map(([v,l,t])=>`<button type="button" class="opt" data-a="split" data-v="${v}" aria-pressed="${v===cur}">${l}<small>${t}</small></button>`).join('')}</div>
+ ${!n?'':cur==='own'?`<div style="display:grid;gap:8px">${sch.map(x=>`<label class="row" style="font-weight:600"><span style="width:44px;flex:none">${DN[x.wd]}</span><select data-plan="${x.wd}" aria-label="${DL[x.wd]} trains">${Object.keys(DAYN).map(k=>`<option value="${k}"${k===x.key.replace(/2$/,'')?' selected':''}>${DAYN[k]}</option>`).join('')}</select></label>`).join('')}</div>`
+ :`<div class="card list" style="padding:6px 16px">${sch.map(x=>`<div class="li" style="padding:8px 0"><b style="width:44px;flex:none">${DN[x.wd]}</b><span class="grow">${DAYN[x.key.replace(/2$/,'')]}</span></div>`).join('')}</div>`}
+ ${missed.length?`<p class="small err">With ${n} training day${n>1?'s':''} you’d miss: ${missed.map(k=>DAYN[k].toLowerCase()).join('; ')}. Train ${rot.length} days or pick another split.</p>`:''}`;
+}
+function setSplit(d,v){
+ if(v==='own'&&d.split!=='own'){const plan={...(d.plan||{})};for(const x of schedule(d))plan[x.wd]=x.key.replace(/2$/,'');d.plan=plan}
+ d.split=v;
+}
+function showSplits(){
+ const d=S.sp,old=$('#sheet .sheet>div'),y=old?old.scrollTop:0;
+ $('#sheet').innerHTML=`<div class="sheet ${old?'':'in'}" data-a="close"><div role="dialog" aria-modal="true" aria-label="Choose your split"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Choose your split</h2><button class="iconbtn" data-a="close" aria-label="Close">${ic('x')}</button></div><p class="muted small" style="margin:4px 0 14px">${d.days.length} training days a week. Change your days in your profile.</p><div style="display:grid;gap:14px">${splitHtml(d)}<button class="btn wide" data-a="splitsave">Use this split</button></div></div></div>`;
+ $('#sheet .sheet>div').scrollTop=y;
+}
 const opt=(k,v,lbl,sub,cur)=>`<button type="button" class="opt" data-a="pick" data-k="${k}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${lbl}${sub?`<small>${sub}</small>`:''}</button>`;
 function vSetup(){
  const d=S.draft||(S.draft=defDraft());
@@ -820,6 +875,8 @@ function vSetup(){
    <div class="seg">${opt('exp','beg','Beginner','Under 6 months',d.exp)}${opt('exp','int','Intermediate','6 months to 2 years',d.exp)}${opt('exp','adv','Advanced','2+ years',d.exp)}</div>
    <p class="small muted">Which days can you train? (up to 6)</p>
    <div class="chips" style="flex-wrap:wrap">${DN.map((n,i)=>`<button type="button" class="chip" data-a="pday" data-v="${i}" aria-pressed="${d.days.includes(i)}">${n}</button>`).join('')}</div>
+   <p class="small muted">Workout split</p>
+   ${splitHtml(d)}
    <p class="small muted">Time per session</p>
    <div class="seg">${[30,45,60,75].map(v=>opt('len',v,v+' min','',d.len)).join('')}</div>
    <p class="small muted">Equipment</p>
@@ -963,7 +1020,7 @@ function saveProfile(){
  if(!(cm>=120&&cm<=230))return S.err='Check your height.';
  if(!(kg>=35&&kg<=250))return S.err='Check your weight.';
  if(!d.days.length)return S.err='Pick at least one training day.';
- const p={id:'profile',units:d.units,sex:d.sex,age,cm:Math.round(cm*10)/10,kg:Math.round(kg*10)/10,goal:d.goal,exp:d.exp,days:d.days.slice().sort((a,b)=>a-b),len:+d.len,eq:d.eq,act:d.act,diet:d.diet,avoid:d.avoid.slice(),meals:+d.meals,start:old?.start||todayS(),sw:old&&old.eq===d.eq&&old.days.length===d.days.length?clone(old.sw||{}):{}};
+ const p={id:'profile',units:d.units,sex:d.sex,age,cm:Math.round(cm*10)/10,kg:Math.round(kg*10)/10,goal:d.goal,exp:d.exp,days:d.days.slice().sort((a,b)=>a-b),len:+d.len,eq:d.eq,act:d.act,split:splitOf(d)[0],plan:clone(d.plan||{}),diet:d.diet,avoid:d.avoid.slice(),meals:+d.meals,start:old?.start||todayS(),sw:old&&old.eq===d.eq&&old.days.length===d.days.length?clone(old.sw||{}):{}};
  put('profile',p);
  if(!old||Math.abs(old.kg-p.kg)>.05){setWeight(todayS(),p.kg)}
  S.err='';S.draft=null;S.editing=false;S.trainDay=null;
@@ -995,10 +1052,13 @@ document.addEventListener('click',ev=>{
   case 'eday':S.eatDay=+v;render();break;
   case 'info':showInfo(v,!!el.dataset.lib);break;
   case 'lib':showLib(v);break;
+  case 'splits':S.sp=clone(p);showSplits();break;
+  case 'split':if(el.closest('#sheet')){setSplit(S.sp,v);showSplits()}else{readDraftInputs();setSplit(S.draft,v);render()}{const f=$(`${$('#sheet .sheet')?'#sheet ':''}[data-a=split][data-v=${v}]`);f&&f.focus({preventScroll:true})}break;
+  case 'splitsave':{const np=clone(p);np.split=S.sp.split||'auto';np.plan=clone(S.sp.plan||{});put('profile',np);$('#sheet').innerHTML='';render();toast('Split changed: '+splitName(np));break}
   case 'mvplay':if(player){player.paused=!player.paused;mvBtn()}break;
   case 'mvslow':if(player){player.speed=player.speed===1?.45:1;el.setAttribute('aria-pressed',player.speed!==1)}break;
   case 'close':$('#sheet').innerHTML='';break;
-  case 'swapex':{const [key,slot]=v.split(':');const w=workout(p,key);const x=w.ex.find(z=>String(z.slot)===slot);const opts=exFor(x.pat,p.eq);const i=opts.findIndex(o=>o.id===x.e.id);const nx=opts[(i+1)%opts.length];const np=clone(p);np.sw=np.sw||{};np.sw[v]=nx.id;put('profile',np);render();toast(`Swapped to ${nx.n}`);break}
+  case 'swapex':{const [key,slot]=v.split(':');const w=workout(p,key);const x=w.ex.find(z=>String(z.slot)===slot);const opts=exFor(x.pat,p.eq);const i=opts.findIndex(o=>o.id===x.e.id);const has=new Set(w.ex.map(z=>z.e.id));let nx=null;for(let j=1;j<opts.length&&!nx;j++){const o=opts[(i+j)%opts.length];if(!has.has(o.id))nx=o}if(!nx){toast('No other option for your equipment');break}const np=clone(p);np.sw=np.sw||{};np.sw[v]=nx.id;put('profile',np);render();toast(`Swapped to ${nx.n}`);break}
   case 'eat':{const k=+el.dataset.k;setDay(el.dataset.d,d=>{const e=new Set(d.e||[]);e.has(k)?e.delete(k):e.add(k);d.e=[...e];return d});render();break}
   case 'mswap':{const k=+el.dataset.k;setDay(el.dataset.d,d=>{d.sw=d.sw||{};d.sw[k]=(d.sw[k]||0)+1;d.e=(d.e||[]).filter(x=>x!==k);return d});render();break}
   case 'water':{const n=+v;setDay(todayS(),d=>{d.w=(d.w||0)===n?n-1:n;return d});render();break}
@@ -1028,6 +1088,7 @@ document.addEventListener('input',ev=>{
  if(S.draft&&['age','cmv','kgv','ft','inch','lbv'].includes(t.id))S.draft[t.id]=t.value;
 });
 document.addEventListener('change',ev=>{
+ if(ev.target.dataset.plan){const d=ev.target.closest('#sheet')?S.sp:S.draft;d.plan={...(d.plan||{}),[ev.target.dataset.plan]:ev.target.value};return}
  if(ev.target.id!=='restoreIn'||!ev.target.files[0])return;
  ev.target.files[0].text().then(t=>{const j=JSON.parse(t);if(!j||j.app!=='rep-and-plate'||!j.docs||!j.docs.profile)throw 0;docs=j.docs;saveLocal();S.editing=false;S.draft=null;S.act=null;saveAct();render();toast('Backup restored')}).catch(()=>toast('That file isn’t a Rep & Plate backup'));
  ev.target.value='';
