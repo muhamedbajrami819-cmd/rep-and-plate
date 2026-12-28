@@ -21,6 +21,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+/* no double-tap zoom anywhere; pinch zoom still works */
+*{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.btn,.chip,nav,summary{-webkit-user-select:none;user-select:none}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,.big{font-family:Archivo,Inter,system-ui,sans-serif;font-stretch:115%;letter-spacing:-.01em;margin:0}
 h1{font-weight:850;font-size:clamp(34px,9vw,50px);line-height:1.02}
@@ -91,12 +95,13 @@ main{padding-bottom:12px}
 .gl svg{width:100%;height:100%}
 .gl .w{fill:transparent}
 .gl[aria-pressed=true] .w{fill:var(--fat)}
-.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.ex{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
 .ex:first-child{border-top:0}
 .ex .nm{font-weight:700;background:none;border:0;padding:0;text-align:left;font-size:17px}
 .ex .nm:hover{text-decoration:underline}
 .ex .rx{font-size:15px;color:var(--mute)}
-.ex .tools{grid-row:1/3;grid-column:2;display:flex;gap:4px}
+.ex .tools{grid-row:1/3;grid-column:3;display:flex;gap:4px}
+.ex .thumb{grid-row:1/3}.ex .nm{align-self:end}.ex .rx{align-self:start}
 .ex .tools button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center}
 .steps{display:grid;gap:10px;counter-reset:s;padding:0;margin:0;list-style:none}
 .steps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start}
@@ -175,6 +180,43 @@ nav button[aria-current=page] .ic{stroke-width:2.6}
 .rest button{min-height:48px;min-width:52px;border-radius:12px;border:2px solid color-mix(in srgb,var(--bg) 40%,transparent);background:transparent;color:inherit;font-weight:700;padding:0 10px}
 .rest .pbar{height:4px;background:color-mix(in srgb,var(--bg) 25%,transparent);border-radius:3px;margin-top:8px;overflow:hidden}
 .rest .pbar i{display:block;height:100%;background:var(--sun)}
+/* exercise animations */
+.mv{display:block;width:100%;height:100%;--body:var(--ink);--gear:light-dark(#8d8087,#8b7f86)}
+.mv line{stroke-linecap:round}
+.mv-limb,.mv-far{stroke:var(--body);stroke-width:8}
+.mv-core{stroke:var(--body);stroke-width:14}
+.mv-chest{stroke:var(--body);stroke-width:17}
+.mv-halo{stroke:var(--bg);stroke-width:11}
+.stage .mv-halo,.lib .mv-halo{stroke:var(--card)}
+.mv-foot{stroke:var(--body);stroke-width:6}
+.mv-head,.mv-joint{fill:var(--body)}
+.mv .mv-far,.mv .mv-farfoot{stroke:color-mix(in srgb,var(--body) 42%,var(--bg))}
+.mv line.mv-hot{stroke:var(--hot)}
+.mv circle.mv-hot{fill:var(--hot)}
+.mv-floor{stroke:color-mix(in srgb,var(--ink) 20%,var(--bg));stroke-width:3}
+.mv-frame{stroke:color-mix(in srgb,var(--ink) 20%,var(--bg));stroke-width:4}
+.mv-pad{stroke:var(--gear);stroke-width:6}
+.mv-box{fill:color-mix(in srgb,var(--ink) 20%,var(--bg))}
+.mv-bag{fill:var(--sun)}
+.mv-ring{fill:none;stroke:var(--gear);stroke-width:3}
+.mv-steel{stroke:var(--gear);stroke-width:3}
+.mv-iron{stroke:var(--sun);stroke-width:6}
+.mv-plate{fill:color-mix(in srgb,var(--sun) 45%,transparent);stroke:var(--sun);stroke-width:2.5}
+.mv-hub,.mv-roll{fill:var(--gear)}
+.mv-grip{fill:var(--sun);stroke:var(--gear);stroke-width:2}
+.mv-cable{stroke:var(--gear);stroke-width:1.5}
+.thumb{width:72px;height:66px;padding:3px;border:0;border-radius:12px;background:var(--bg);flex:none;overflow:hidden}
+.stage{position:relative;background:var(--card);border-radius:18px;margin:14px 0;padding:8px 8px 0;overflow:hidden}
+.stage .fig .mv{height:auto;max-height:min(44vh,330px)}
+.stage .cap{text-align:center;font:800 18px/1.2 Archivo,Inter,sans-serif;font-stretch:115%;min-height:22px;margin:2px 0 10px}
+.stage .ctl{display:flex;align-items:center;gap:8px;padding:0 6px 12px}
+.stage .ctl .chip{display:inline-flex;align-items:center;gap:6px}
+.stage .ctl .ic{width:18px;height:18px}
+.stage .key{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.stage .key i{width:12px;height:12px;border-radius:50%;background:var(--hot)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.lib button{border:0;border-radius:16px;background:var(--card);padding:8px 10px 12px;text-align:left;font-weight:700;font-size:15px;line-height:1.25;display:grid;gap:6px;align-content:start}
+.lib .pic{height:104px}
 /* sheet + toast */
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(10,6,8,.5);display:grid;align-items:end}
 .sheet>div{background:var(--bg);border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;width:100%;max-width:760px;margin:0 auto}
@@ -182,7 +224,7 @@ nav button[aria-current=page] .ic{stroke-width:2.6}
 #toast[hidden]{display:none}
 #sync{font-size:13px;color:var(--mute);text-align:center;padding:18px 0 6px}
 @media (min-width:640px){.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.two .card+.card{margin-top:0}}
-@media (prefers-reduced-motion:no-preference){.bar i,.vbars i,.rest .pbar i{transition:width .4s ease,height .4s ease}}
+@media (prefers-reduced-motion:no-preference){.bar i,.vbars i,.rest .pbar i{transition:width .4s ease,height .4s ease}.sheet.in{animation:fade .18s ease}.sheet.in>div{animation:rise .26s cubic-bezier(.2,.8,.3,1)}@keyframes fade{from{background:transparent}}@keyframes rise{from{transform:translateY(40px);opacity:0}}}
 </style>
 </head>
 <body>
@@ -204,6 +246,7 @@ nav button[aria-current=page] .ic{stroke-width:2.6}
 <div id="sheet"></div>
 <div id="toast" role="status" hidden></div>
 
+<script src="moves.js?v=4"></script>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -226,6 +269,8 @@ const IC={
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>',
+ pause:'<path d="M8 5v14M16 5v14"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
  play:'<path d="M7 4.5v15l12-7.5z"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
  down:'<path d="M6 9l6 6 6-6"/>',
@@ -321,6 +366,9 @@ const EXL=[
 ['brp','Burpee intervals','cond','b',0,'Heart and lungs','8 rounds: 20 seconds of burpees, 40 seconds rest.']
 ];
 const EX={};EXL.forEach(([id,n,p,e,c,m,cue,t])=>EX[id]={id,n,p,e,c:!!c,m,cue,t:!!t});
+// animations live in moves.js; the app still works if that file is missing
+const MV=window.Moves||{has:()=>false,still:()=>'',play:()=>null};
+const thumb=(e,live)=>MV.has(e.id)?`<button class="thumb" data-a="info" data-v="${e.id}" ${live?`data-live="${e.id}"`:''} aria-label="Show how to do ${esc(e.n)}">${live?'':MV.still(e.id,e.m)}</button>`:'';
 const LOWER=['squat','hinge','lunge'];
 const exFor=(pat,eq)=>EXL.filter(x=>x[2]===pat&&x[3].includes(eq)).map(x=>EX[x[0]]);
 
@@ -651,9 +699,10 @@ function vTrain(){
  </div></section>
  <div class="wrap">
  <div class="sec">${w?`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${DL[S.trainDay]}: ${esc(w.title)}</h2><span class="tag">~${w.min} min</span></div>
-  <div class="card">${w.ex.map(x=>`<div class="ex"><button class="nm" data-a="info" data-v="${x.e.id}">${esc(x.e.n)}</button><div class="tools">${x.fin?'':`<button data-a="swapex" data-v="${w.key}:${x.slot}" aria-label="Swap ${esc(x.e.n)} for another exercise">${ic('swap')}</button>`}<button data-a="info" data-v="${x.e.id}" aria-label="How to do ${esc(x.e.n)}">${ic('info')}</button></div><div class="rx">${x.fin?esc(x.lbl):`${x.s} sets × ${x.lbl} · rest ${x.rest>=120?x.rest/60+' min':x.rest+' s'}`} · ${esc(x.e.m)}</div></div>`).join('')}</div>
+  <div class="card">${w.ex.map(x=>`<div class="ex">${thumb(x.e)||'<span class="thumb"></span>'}<button class="nm" data-a="info" data-v="${x.e.id}">${esc(x.e.n)}</button><div class="tools">${x.fin?'':`<button data-a="swapex" data-v="${w.key}:${x.slot}" aria-label="Swap ${esc(x.e.n)} for another exercise">${ic('swap')}</button>`}</div><div class="rx">${x.fin?esc(x.lbl):`${x.s} sets × ${x.lbl} · rest ${x.rest>=120?x.rest/60+' min':x.rest+' s'}`} · ${esc(x.e.m)}</div></div>`).join('')}</div>
   <button class="btn wide" style="margin-top:14px" data-a="start" data-v="${w.key}">${ic('play')} ${S.act?'Resume workout':`Start ${esc(w.title)}`}</button>`
  :`<h2>${DL[S.trainDay]}: rest day</h2><div class="card"><p>Walk, stretch, sleep 7–9 hours. Recovery is where the progress is made. Feeling fresh? Do 20–30 minutes of easy cardio you can talk through.</p></div>`}</div>
+ <div class="sec"><button class="btn ghost wide" data-a="lib">${ic('play')} Browse all ${EXL.length} exercise animations</button></div>
  <div class="sec"><h2>How to progress</h2><div class="card"><ol class="steps">
   <li><span><b>Warm up.</b> 5 minutes easy cardio, then 2–3 lighter ramp-up sets of your first exercise.</span></li>
   <li><span><b>Leave 1–2 reps in the tank.</b> Each set should end when you could do only one or two more clean reps.</span></li>
@@ -801,18 +850,26 @@ function startWorkout(key){
 function saveAct(){LS.set('rp.act',S.act)}
 function renderLog(){
  const el=$('#log');
- if(!S.act||!S.logOpen){el.hidden=true;el.innerHTML='';renderRest();renderResume();document.body.style.overflow='';return}
+ if(!S.act||!S.logOpen){el.hidden=true;el.innerHTML='';renderRest();renderResume();letSleep();document.body.style.overflow='';return}
  const a=S.act;
  el.hidden=false;document.body.style.overflow='hidden';
  el.innerHTML=`<div class="lhead"><div class="wrap"><div class="row"><button class="iconbtn" data-a="minimize" aria-label="Hide workout">${ic('down')}</button><div style="flex:1"><div class="big">${esc(a.title)}</div><span id="elapsed" style="font-variant-numeric:tabular-nums">0:00</span></div><button class="btn light" data-a="finish">Finish</button></div></div></div>
- <div class="wrap">${a.ex.map((e,ei)=>`<div class="lex"><div class="row" style="justify-content:space-between"><h3>${esc(e.n)}</h3><button class="iconbtn" style="color:var(--mute)" data-a="info" data-v="${e.id}" aria-label="How to do ${esc(e.n)}">${ic('info')}</button></div>
+ <div class="wrap">${a.ex.map((e,ei)=>`<div class="lex"><div class="row" style="justify-content:space-between"><h3>${esc(e.n)}</h3>${EX[e.id]?thumb(EX[e.id],1):''}</div>
  <p class="adv"><b style="color:var(--ink)">${e.fin?esc(e.lbl):`${e.rows.length} × ${esc(e.lbl)}`}</b> · ${esc(e.adv)}</p>
  ${e.fin?`<button class="btn ${e.rows[0].ok?'':'ghost'} wide" data-a="ok" data-e="${ei}" data-s="0">${ic('check')} ${e.rows[0].ok?'Done':'Mark done'}</button>`:
  `<table class="sets"><thead><tr><th>Set</th><th>Last</th><th>${e.t?'—':wUnit()}</th><th>${e.t?'Sec':'Reps'}</th><th></th></tr></thead><tbody>${e.rows.map((r,si)=>`<tr class="${r.ok?'ok':''}" id="r${ei}-${si}"><td>${si+1}</td><td class="prev">${esc(r.prev)}</td><td>${e.t?'':`<input type="number" inputmode="decimal" step="0.5" id="w${ei}-${si}" data-e="${ei}" data-s="${si}" data-f="w" value="${esc(r.w)}" placeholder="${esc(r.pw)}" aria-label="Set ${si+1} weight">`}</td><td><input type="number" inputmode="numeric" id="n${ei}-${si}" data-e="${ei}" data-s="${si}" data-f="r" value="${esc(r.r)}" placeholder="${esc(r.pr)}" aria-label="Set ${si+1} ${e.t?'seconds':'reps'}"></td><td><button class="tick" data-a="ok" data-e="${ei}" data-s="${si}" aria-pressed="${r.ok}" aria-label="Set ${si+1} done">${ic('check')}</button></td></tr>`).join('')}</tbody></table>
  <button class="addset" data-a="addset" data-e="${ei}">+ Add set</button>`}</div>`).join('')}
  <div style="display:grid;gap:10px;margin-top:20px"><button class="btn wide" data-a="finish">Finish and save workout</button><button class="btn danger wide" data-a="discard" data-confirm="Tap again to discard this workout">Discard workout</button></div></div>`;
- tick();renderRest();renderResume();
+ el.querySelectorAll('[data-live]').forEach(b=>MV.play(b,b.dataset.live,EX[b.dataset.live].m));
+ tick();renderRest();renderResume();keepAwake();
 }
+// keep the screen on while a workout is open
+let wake=null;
+async function keepAwake(){
+ try{if(S.act&&S.logOpen&&!wake&&navigator.wakeLock&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null});if(!S.logOpen)letSleep()}}catch(e){wake=null}
+}
+function letSleep(){if(wake){wake.release().catch(()=>{});wake=null}}
+document.addEventListener('visibilitychange',keepAwake);
 function renderResume(){const el=$('#resume');el.innerHTML=S.act&&!S.logOpen&&P()&&!S.editing?`<div class="resume"><button class="btn sun wide" data-a="resume">${ic('play')} Back to ${esc(S.act.title)}</button></div>`:''}
 function renderRest(){
  const el=$('#restbar');const a=S.act;
@@ -851,11 +908,27 @@ function finishWorkout(){
 }
 
 /* ---------- sheet + toast ---------- */
-function showInfo(id){
+let player=null,libGrp=null;
+function showInfo(id,fromLib){
  const e=EX[id];if(!e)return;
- const alts=exFor(e.p,P()?.eq||'g').filter(x=>x.id!==id).map(x=>x.n);
- $('#sheet').innerHTML=`<div class="sheet" data-a="close"><div role="dialog" aria-modal="true" aria-label="${esc(e.n)}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(e.n)}</h2><button class="iconbtn" data-a="close" aria-label="Close">${ic('x')}</button></div><p class="muted" style="margin:4px 0 14px">${esc(e.m)}</p><p>${esc(e.cue)}</p>${e.p!=='cond'?`<p style="margin-top:14px" class="small"><b>Tempo:</b> lower for 2–3 seconds, no bouncing, full range you can control.</p>`:''}${alts.length?`<p style="margin-top:14px" class="small"><b>Alternatives:</b> ${alts.map(esc).join(', ')}</p>`:''}</div></div>`;
- $('#sheet [data-a=close].iconbtn').focus();
+ const alts=exFor(e.p,P()?.eq||'g').filter(x=>x.id!==id);
+ $('#sheet').innerHTML=`<div class="sheet in" data-a="close"><div role="dialog" aria-modal="true" aria-label="${esc(e.n)}"><div class="row" style="justify-content:space-between">${fromLib?`<button class="iconbtn" data-a="lib" aria-label="Back to all exercises">${ic('back')}</button>`:''}<h2 style="margin:0;flex:1">${esc(e.n)}</h2><button class="iconbtn" data-a="close" aria-label="Close">${ic('x')}</button></div><p class="muted" style="margin:4px 0 0">${esc(e.m)}</p>
+ ${MV.has(id)?`<div class="stage"><div class="fig" id="fig" role="img" aria-label="Animation of ${esc(e.n)}"></div><p class="cap" id="mvcap" aria-hidden="true"></p><div class="ctl"><button class="chip" data-a="mvplay" id="mvplay"></button><button class="chip" data-a="mvslow" aria-pressed="false">Slow</button><span class="key"><i></i>Working muscles</span></div></div>`:'<div style="height:14px"></div>'}
+ <p>${esc(e.cue)}</p>${e.p!=='cond'&&!e.t?`<p style="margin-top:14px" class="small"><b>Tempo:</b> lower for 2–3 seconds, no bouncing, full range you can control.</p>`:''}${alts.length?`<p style="margin-top:18px;margin-bottom:8px" class="small"><b>Alternatives</b></p><div class="chips">${alts.map(x=>`<button class="chip" data-a="info" data-v="${x.id}"${fromLib?' data-lib="1"':''}>${esc(x.n)}</button>`).join('')}</div>`:''}</div></div>`;
+ player=MV.has(id)?MV.play($('#fig'),id,e.m,{onLabel:t=>{const c=$('#mvcap');if(c)c.textContent=t}}):null;
+ mvBtn();
+ $('#sheet .iconbtn[data-a=close]').focus({preventScroll:true});
+}
+function mvBtn(){const b=$('#mvplay');if(b&&player)b.innerHTML=player.paused?`${ic('play')} Play`:`${ic('pause')} Pause`}
+const LIBG={Legs:['squat','hinge','lunge','quad','ham','calf'],Chest:['hpush','chest'],Back:['vpull','hpull'],Shoulders:['vpush','side','rear'],Arms:['bi','tri'],Core:['core'],Cardio:['cond']};
+function showLib(g){
+ libGrp=g=LIBG[g]?g:libGrp||'Legs';
+ const l=LIBG[g].flatMap(p=>EXL.filter(x=>x[2]===p)).map(x=>EX[x[0]]);
+ const was=$('#sheet .lib');
+ $('#sheet').innerHTML=`<div class="sheet ${was?'':'in'}" data-a="close"><div role="dialog" aria-modal="true" aria-label="All exercises" style="height:88vh"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">All exercises</h2><button class="iconbtn" data-a="close" aria-label="Close">${ic('x')}</button></div>
+ <div class="chips" role="group" aria-label="Body part" style="flex-wrap:wrap">${Object.keys(LIBG).map(k=>`<button class="chip" data-a="lib" data-v="${k}" aria-pressed="${k===g}">${k}</button>`).join('')}</div>
+ <div class="lib">${l.map(e=>`<button data-a="info" data-lib="1" data-v="${e.id}"><span class="pic">${MV.still(e.id,e.m)}</span>${esc(e.n)}</button>`).join('')}</div></div></div>`;
+ $('#sheet .chip[aria-pressed=true]').focus({preventScroll:true});
 }
 let toastT;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3200)}
@@ -920,7 +993,10 @@ document.addEventListener('click',ev=>{
   case 'minimize':S.logOpen=false;renderLog();render();break;
   case 'tday':S.trainDay=+v;render();break;
   case 'eday':S.eatDay=+v;render();break;
-  case 'info':showInfo(v);break;
+  case 'info':showInfo(v,!!el.dataset.lib);break;
+  case 'lib':showLib(v);break;
+  case 'mvplay':if(player){player.paused=!player.paused;mvBtn()}break;
+  case 'mvslow':if(player){player.speed=player.speed===1?.45:1;el.setAttribute('aria-pressed',player.speed!==1)}break;
   case 'close':$('#sheet').innerHTML='';break;
   case 'swapex':{const [key,slot]=v.split(':');const w=workout(p,key);const x=w.ex.find(z=>String(z.slot)===slot);const opts=exFor(x.pat,p.eq);const i=opts.findIndex(o=>o.id===x.e.id);const nx=opts[(i+1)%opts.length];const np=clone(p);np.sw=np.sw||{};np.sw[v]=nx.id;put('profile',np);render();toast(`Swapped to ${nx.n}`);break}
   case 'eat':{const k=+el.dataset.k;setDay(el.dataset.d,d=>{const e=new Set(d.e||[]);e.has(k)?e.delete(k):e.add(k);d.e=[...e];return d});render();break}
@@ -965,6 +1041,15 @@ document.addEventListener('submit',ev=>{
 document.addEventListener('keydown',ev=>{
  if(ev.key==='Escape'&&$('#sheet').innerHTML){$('#sheet').innerHTML=''}
 });
+// iPhone fallback for the double-tap zoom: swallow the second quick tap when it lands on plain page area.
+// Buttons and fields are left alone so fast tapping (+15, water, ticks) still counts every tap.
+{let t0=0,x0=0,y0=0;
+document.addEventListener('touchend',e=>{
+ const c=e.changedTouches[0];if(e.touches.length||!c)return;
+ const near=Math.hypot(c.clientX-x0,c.clientY-y0)<40,quick=e.timeStamp-t0<350;t0=e.timeStamp;x0=c.clientX;y0=c.clientY;
+ if(quick&&near&&e.cancelable&&!e.target.closest('button,a,input,textarea,select,label,summary'))e.preventDefault();
+},{passive:false});
+document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','train','eat','progress'].includes(h)&&h!==S.tab){S.tab=h;render()}});
 
 /* ---------- install ---------- */

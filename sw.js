@@ -1,6 +1,7 @@
 // Rep & Plate offline support. Bump VERSION whenever you change any app file.
-const VERSION = 'rp-v3';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+// If moves.js changes, also bump its ?v= number here and in index.html.
+const VERSION = 'rp-v4';
+const CORE = ['./', './index.html', './moves.js?v=4', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
