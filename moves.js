@@ -287,5 +287,5 @@ function play(el, id, muscles, opt = {}) {
   if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   return pl;
 }
-window.Moves = { has: id => !!M[id], ids: Object.keys(M), still, play, at: (id, muscles, k) => svg(id, markup(shapes(M[id], poseAt(M[id], total(M[id]) * k)[0], zones(muscles)))), frames: (id, muscles) => { let t = 0; return M[id].fr.map(f => { const s = svg(id, markup(shapes(M[id], poseAt(M[id], t)[0], zones(muscles)))); t += f[1]; return s; }); } };
+window.Moves = { core: { M, poseAt, total, keyTime }, has: id => !!M[id], ids: Object.keys(M), still, play, at: (id, muscles, k) => svg(id, markup(shapes(M[id], poseAt(M[id], total(M[id]) * k)[0], zones(muscles)))), frames: (id, muscles) => { let t = 0; return M[id].fr.map(f => { const s = svg(id, markup(shapes(M[id], poseAt(M[id], t)[0], zones(muscles)))); t += f[1]; return s; }); } };
 })();

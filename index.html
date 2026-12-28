@@ -205,14 +205,20 @@ nav button[aria-current=page] .ic{stroke-width:2.6}
 .mv-hub,.mv-roll{fill:var(--gear)}
 .mv-grip{fill:var(--sun);stroke:var(--gear);stroke-width:2}
 .mv-cable{stroke:var(--gear);stroke-width:1.5}
-.thumb{width:72px;height:66px;padding:3px;border:0;border-radius:12px;background:var(--bg);flex:none;overflow:hidden}
-.stage{position:relative;background:var(--card);border-radius:18px;margin:14px 0;padding:8px 8px 0;overflow:hidden}
+.mv3{display:block;width:100%;height:100%}
+.stage .fig .mv3{height:auto}
+:root{--stage:light-dark(#f4ede7,#5d545b)}
+.thumb{width:72px;height:66px;padding:3px;border:0;border-radius:12px;background:var(--stage);flex:none;overflow:hidden}
+.lib .pic{background:var(--stage);border-radius:10px;overflow:hidden}
+.lib .mv3{object-fit:contain}
+.stage{position:relative;background:var(--card);border-radius:18px;margin:14px 0;overflow:hidden}
+.stage .fig{background:var(--stage)}
 .stage .fig .mv{height:auto;max-height:min(44vh,330px)}
-.stage .cap{text-align:center;font:800 18px/1.2 Archivo,Inter,sans-serif;font-stretch:115%;min-height:22px;margin:2px 0 10px}
-.stage .ctl{display:flex;align-items:center;gap:8px;padding:0 6px 12px}
+.stage .cap{text-align:center;font:800 18px/1.2 Archivo,Inter,sans-serif;font-stretch:115%;min-height:22px;margin:12px 8px 10px}
+.stage .ctl{display:flex;align-items:center;gap:8px;padding:0 12px 14px;flex-wrap:wrap}
 .stage .ctl .chip{display:inline-flex;align-items:center;gap:6px}
 .stage .ctl .ic{width:18px;height:18px}
-.stage .key{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.stage .key{width:100%;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
 .stage .key i{width:12px;height:12px;border-radius:50%;background:var(--hot)}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .lib button{border:0;border-radius:16px;background:var(--card);padding:8px 10px 12px;text-align:left;font-weight:700;font-size:15px;line-height:1.25;display:grid;gap:6px;align-content:start}
@@ -246,7 +252,8 @@ nav button[aria-current=page] .ic{stroke-width:2.6}
 <div id="sheet"></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="moves.js?v=4"></script>
+<script src="moves.js?v=6"></script>
+<script type="module" src="moves3d.js?v=6"></script>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -270,6 +277,7 @@ const IC={
  swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>',
  pause:'<path d="M8 5v14M16 5v14"/>',
+ turn:'<path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',
  play:'<path d="M7 4.5v15l12-7.5z"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
@@ -966,11 +974,16 @@ function finishWorkout(){
 
 /* ---------- sheet + toast ---------- */
 let player=null,libGrp=null;
+// the 3D coach loads after the page; redraw whatever is on screen when it is ready (or if it drops out)
+addEventListener('moves3d',()=>{
+ queueRender();if(S.act&&S.logOpen&&!/INPUT/.test(document.activeElement?.tagName))renderLog();
+ const f=$('#fig');if(f&&player){const id=player.id||f.dataset.id;showInfo(id,!!$('#sheet .iconbtn[data-a=lib]'))}else if($('#sheet .lib'))showLib(libGrp);
+});
 function showInfo(id,fromLib){
  const e=EX[id];if(!e)return;
  const alts=exFor(e.p,P()?.eq||'g').filter(x=>x.id!==id);
  $('#sheet').innerHTML=`<div class="sheet in" data-a="close"><div role="dialog" aria-modal="true" aria-label="${esc(e.n)}"><div class="row" style="justify-content:space-between">${fromLib?`<button class="iconbtn" data-a="lib" aria-label="Back to all exercises">${ic('back')}</button>`:''}<h2 style="margin:0;flex:1">${esc(e.n)}</h2><button class="iconbtn" data-a="close" aria-label="Close">${ic('x')}</button></div><p class="muted" style="margin:4px 0 0">${esc(e.m)}</p>
- ${MV.has(id)?`<div class="stage"><div class="fig" id="fig" role="img" aria-label="Animation of ${esc(e.n)}"></div><p class="cap" id="mvcap" aria-hidden="true"></p><div class="ctl"><button class="chip" data-a="mvplay" id="mvplay"></button><button class="chip" data-a="mvslow" aria-pressed="false">Slow</button><span class="key"><i></i>Working muscles</span></div></div>`:'<div style="height:14px"></div>'}
+ ${MV.has(id)?`<div class="stage"><div class="fig" id="fig" data-id="${id}" role="img" aria-label="Animation of ${esc(e.n)}"></div><p class="cap" id="mvcap" aria-hidden="true"></p><div class="ctl"><button class="chip" data-a="mvplay" id="mvplay"></button><button class="chip" data-a="mvslow" aria-pressed="false">Slow</button>${MV.is3d?`<button class="chip" data-a="mvturn">${ic('turn')} Turn</button>`:''}<span class="key"><i></i>Working muscles${MV.is3d?' · drag the figure to turn it':''}</span></div></div>`:'<div style="height:14px"></div>'}
  <p>${esc(e.cue)}</p>${e.p!=='cond'&&!e.t?`<p style="margin-top:14px" class="small"><b>Tempo:</b> lower for 2–3 seconds, no bouncing, full range you can control.</p>`:''}${alts.length?`<p style="margin-top:18px;margin-bottom:8px" class="small"><b>Alternatives</b></p><div class="chips">${alts.map(x=>`<button class="chip" data-a="info" data-v="${x.id}"${fromLib?' data-lib="1"':''}>${esc(x.n)}</button>`).join('')}</div>`:''}</div></div>`;
  player=MV.has(id)?MV.play($('#fig'),id,e.m,{onLabel:t=>{const c=$('#mvcap');if(c)c.textContent=t}}):null;
  mvBtn();
@@ -1056,6 +1069,7 @@ document.addEventListener('click',ev=>{
   case 'split':if(el.closest('#sheet')){setSplit(S.sp,v);showSplits()}else{readDraftInputs();setSplit(S.draft,v);render()}{const f=$(`${$('#sheet .sheet')?'#sheet ':''}[data-a=split][data-v=${v}]`);f&&f.focus({preventScroll:true})}break;
   case 'splitsave':{const np=clone(p);np.split=S.sp.split||'auto';np.plan=clone(S.sp.plan||{});put('profile',np);$('#sheet').innerHTML='';render();toast('Split changed: '+splitName(np));break}
   case 'mvplay':if(player){player.paused=!player.paused;mvBtn()}break;
+  case 'mvturn':if(player&&player.turn)player.turn(45);break;
   case 'mvslow':if(player){player.speed=player.speed===1?.45:1;el.setAttribute('aria-pressed',player.speed!==1)}break;
   case 'close':$('#sheet').innerHTML='';break;
   case 'swapex':{const [key,slot]=v.split(':');const w=workout(p,key);const x=w.ex.find(z=>String(z.slot)===slot);const opts=exFor(x.pat,p.eq);const i=opts.findIndex(o=>o.id===x.e.id);const has=new Set(w.ex.map(z=>z.e.id));let nx=null;for(let j=1;j<opts.length&&!nx;j++){const o=opts[(i+j)%opts.length];if(!has.has(o.id))nx=o}if(!nx){toast('No other option for your equipment');break}const np=clone(p);np.sw=np.sw||{};np.sw[v]=nx.id;put('profile',np);render();toast(`Swapped to ${nx.n}`);break}
